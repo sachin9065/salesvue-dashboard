@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "Employee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Employee",
+      "type": "object",
+      "description": "Represents an employee and their performance data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the employee entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the employee."
+        },
+        "department": {
+          "type": "string",
+          "description": "The department the employee belongs to."
+        },
+        "performanceScore": {
+          "type": "number",
+          "description": "The performance score of the employee."
+        },
+        "attendance": {
+          "type": "number",
+          "description": "The attendance percentage of the employee."
+        },
+        "projectsCompleted": {
+          "type": "number",
+          "description": "The number of projects completed by the employee."
+        },
+        "rating": {
+          "type": "string",
+          "description": "The performance rating of the employee (e.g., Excellent, Good, Average)."
+        },
+        "month": {
+          "type": "string",
+          "description": "The month for which the performance data is recorded."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "department",
+        "performanceScore",
+        "attendance",
+        "projectsCompleted",
+        "rating",
+        "month"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "schema": {
+            "$ref": "#/backend/entities/Employee"
+          },
+          "description": "Stores individual employee performance data.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "Unique identifier for the employee document."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to store employee performance data, enabling efficient querying, filtering, and visualization.  The primary collection `employees` holds individual employee records. This structure promotes clarity, simplicity, and ease of querying for dashboard analytics. \n\nAuthorization Independence: Since there are no specific user-based roles or collaborative data requirements outlined in the initial prompt, all authorization rules are based on general access (potentially secured using Firebase Authentication in the future).  If more complex authorization were needed (e.g., managers accessing only their team's data), we would denormalize manager/team information onto each employee document to avoid `get()` calls in security rules.\n\nQAPs (Rules are not Filters): The structure inherently supports secure `list` operations because all documents in the `employees` collection share the same security posture. Filters based on `month` or `department` are applied on the client-side after fetching the data, as the rules themselves don't impose any filtering."
+  }
+}

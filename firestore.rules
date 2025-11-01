@@ -1,0 +1,46 @@
+/**
+ * @fileOverview Firestore Security Rules for Employee Performance Analytics.
+ *
+ * Core Philosophy:
+ * This ruleset provides public read access to employee data for generating analytics,
+ * while restricting write access to authenticated users. The system is designed to
+ * enable easy querying and filtering of employee data for dashboard analytics.
+ *
+ * Data Structure:
+ * Data is stored in the `/employees/{employeeId}` collection, where each document
+ * represents an individual employee's performance data.
+ *
+ * Key Security Decisions:
+ * - Public read access (`get`, `list`) is granted to facilitate public dashboards.
+ * - Write access (`create`, `update`, `delete`) requires authentication via `request.auth != null`.
+ * - Future considerations for more complex authorization (e.g., manager-specific data access)
+ *   would involve denormalizing manager/team information onto the employee documents to avoid
+ *   `get()` calls in security rules.
+ * - There is no validation on the data types being written for rapid prototyping.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Grants public read access and restricts write access to authenticated users for employee data.
+     * @path /employees/{employeeId}
+     * @allow (get, list): Public access to read employee data.
+     * @allow (create, update, delete): Authenticated users can create, update, and delete employee data.
+     * @deny (create, update, delete): Non-authenticated users cannot modify employee data.
+     * @principle Allows public read access while securing writes with authentication.
+     */
+    match /employees/{employeeId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
+    }
+
+    // Helper function to check if the user is signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+  }
+}
