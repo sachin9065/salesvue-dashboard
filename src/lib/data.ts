@@ -1,3 +1,14 @@
+export type Employee = {
+  id: string;
+  name: string;
+  department: 'Sales' | 'Engineering' | 'Marketing' | 'HR';
+  performanceScore: number;
+  attendance: number;
+  projectsCompleted: number;
+  rating: 'Excellent' | 'Good' | 'Average' | 'Poor';
+  month: string;
+};
+
 export type Sale = {
   id: string;
   product: 'Starlight Sneakers' | 'Quantum Quench' | 'Pixel Puzzles' | 'Aero Drones';

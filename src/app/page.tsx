@@ -1,7 +1,7 @@
-import MainDashboard from "@/components/dashboard/main-dashboard";
+import EmployeePerformanceDashboard from "@/components/dashboard/employee-performance-dashboard";
 
 export default function Home() {
   return (
-    <MainDashboard />
+    <EmployeePerformanceDashboard />
   );
 }

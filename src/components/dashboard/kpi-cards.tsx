@@ -1,27 +1,21 @@
-import { DollarSign, Package, TrendingUp, Wallet } from "lucide-react";
+import { Users, TrendingUp, Target, UserCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
 type KpiCardsProps = {
     kpis: {
-        totalRevenue: number;
-        totalProfit: number;
-        totalSales: number;
-        profitMargin: number;
+        totalEmployees: number;
+        avgPerformance: number;
+        avgAttendance: number;
+        topPerformer: string;
     }
-}
-
-const formatCurrency = (value: number) => {
-    if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
-    if (value >= 1000) return `$${(value / 1000).toFixed(1)}K`;
-    return `$${value.toFixed(0)}`;
 }
 
 export function KpiCards({ kpis }: KpiCardsProps) {
     const kpiData = [
-        { title: 'Total Revenue', value: formatCurrency(kpis.totalRevenue), icon: DollarSign, description: 'Total revenue from all sales' },
-        { title: 'Total Profit', value: formatCurrency(kpis.totalProfit), icon: Wallet, description: 'Total profit from all sales' },
-        { title: 'Total Sales', value: kpis.totalSales.toLocaleString(), icon: Package, description: 'Total number of sales transactions' },
-        { title: 'Profit Margin', value: `${kpis.profitMargin.toFixed(1)}%`, icon: TrendingUp, description: 'Ratio of profit to revenue' },
+        { title: 'Total Employees', value: kpis.totalEmployees.toLocaleString(), icon: Users, description: 'Total number of employees' },
+        { title: 'Avg. Performance', value: kpis.avgPerformance.toFixed(1), icon: TrendingUp, description: 'Average performance score' },
+        { title: 'Avg. Attendance', value: `${kpis.avgAttendance.toFixed(1)}%`, icon: Target, description: 'Average employee attendance' },
+        { title: 'Top Performer', value: kpis.topPerformer, icon: UserCheck, description: 'Employee with the highest score' },
     ];
     
     return (
