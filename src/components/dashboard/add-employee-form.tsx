@@ -30,8 +30,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { collection } from 'firebase/firestore';
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import type { Employee } from '@/lib/data';
+import { useFirestore } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
 
 const employeeSchema = z.object({
@@ -70,24 +70,28 @@ export function AddEmployeeForm({ isOpen, onOpenChange }: AddEmployeeFormProps) 
     
     const employeesCollection = collection(firestore, 'employees');
     
-    try {
-      await addDocumentNonBlocking(employeesCollection, values);
-      toast({
-        title: 'Employee Added',
-        description: `${values.name} has been successfully added.`,
+    addDocumentNonBlocking(employeesCollection, values)
+      .then(() => {
+        toast({
+          title: 'Employee Added',
+          description: `${values.name} has been successfully added.`,
+        });
+        form.reset();
+        onOpenChange(false);
+      })
+      .catch((error) => {
+        // The non-blocking function will emit a global error, 
+        // but we can still show a toast for local feedback.
+        console.error('Error adding document: ', error);
+        toast({
+          variant: 'destructive',
+          title: 'Uh oh! Something went wrong.',
+          description: 'There was a problem saving the employee data.',
+        });
+      })
+      .finally(() => {
+        setIsSubmitting(false);
       });
-      form.reset();
-      onOpenChange(false);
-    } catch (error) {
-      console.error('Error adding document: ', error);
-      toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem saving the employee data.',
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
   }
 
   return (
