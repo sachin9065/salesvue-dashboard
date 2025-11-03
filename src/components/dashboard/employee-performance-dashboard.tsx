@@ -1,8 +1,8 @@
 'use client';
 import { collection, query } from "firebase/firestore";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import type { Employee } from "@/lib/data";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Skeleton } from "../ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -24,10 +24,19 @@ const COLORS = {
 
 export default function EmployeePerformanceDashboard() {
   const firestore = useFirestore();
-  const employeesCollection = useMemoFirebase(() => collection(firestore, 'employees'), [firestore]);
-  const employeesQuery = useMemoFirebase(() => query(employeesCollection), [employeesCollection]);
+  const { user, isUserLoading } = useUser();
+
+  const employeesCollection = useMemoFirebase(() => {
+      if (!firestore || !user) return null;
+      return collection(firestore, 'employees');
+  }, [firestore, user]);
+
+  const employeesQuery = useMemoFirebase(() => {
+      if (!employeesCollection) return null;
+      return query(employeesCollection);
+  }, [employeesCollection]);
   
-  const { data: employees, isLoading } = useCollection<Employee>(employeesQuery);
+  const { data: employees, isLoading: isDataLoading } = useCollection<Employee>(employeesQuery);
 
   const [selectedMonth, setSelectedMonth] = useState<string>('All');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('All');
@@ -219,7 +228,7 @@ export default function EmployeePerformanceDashboard() {
     )
   }
 
-  if (isLoading) {
+  if (isUserLoading || isDataLoading) {
     return (
         <div className="space-y-6">
              <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -267,7 +276,7 @@ export default function EmployeePerformanceDashboard() {
                 {allDepartments.map(dept => <SelectItem key={dept} value={dept}>{dept}</SelectItem>)}
                 </SelectContent>
             </Select>
-            <Button onClick={() => setIsAddEmployeeOpen(true)}>
+            <Button onClick={() => setIsAddEmployeeOpen(true)} disabled={!user}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Employee
             </Button>
