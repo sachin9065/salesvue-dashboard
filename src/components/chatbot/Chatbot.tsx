@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquare, Send, X, Bot, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { adminHelper, type AdminHelperInput } from '@/ai/flows/admin-helper-flow';
+import { chatbot, type ChatbotInput } from '@/ai/flows/chatbot-flow';
 
 type Message = {
   role: 'user' | 'model';
@@ -37,12 +37,12 @@ export function Chatbot() {
         content: [{ text: msg.content }]
       }));
 
-      const flowInput: AdminHelperInput = {
+      const flowInput: ChatbotInput = {
         history: chatHistory,
         message: input,
       };
 
-      const response = await adminHelper(flowInput);
+      const response = await chatbot(flowInput);
       const botMessage: Message = { role: 'model', content: response };
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
@@ -84,7 +84,7 @@ export function Chatbot() {
         <Card className="flex flex-col h-[600px] shadow-2xl">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Admin Assistant</CardTitle>
+              <CardTitle>SalesVue Assistant</CardTitle>
               <CardDescription>How can I help you today?</CardDescription>
             </div>
             <Button variant="ghost" size="icon" onClick={toggleOpen}>
