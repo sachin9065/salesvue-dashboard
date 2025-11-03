@@ -48,17 +48,17 @@ function useSidebar() {
 }
 
 const getSidebarCookie = (): boolean => {
-    if (typeof document === 'undefined') {
-        return true; // Default for server-side
-    }
-    const cookieValue = document.cookie
-        .split('; ')
-        .find(row => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`));
-    if (cookieValue) {
-        return cookieValue.split('=')[1] === 'true';
-    }
-    return true; // Default if cookie is not set
-};
+  if (typeof document === "undefined") {
+    return true // Default for server-side, won't be used for initial state
+  }
+  const cookieValue = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`))
+  if (cookieValue) {
+    return cookieValue.split("=")[1] === "true"
+  }
+  return true // Default if cookie is not set
+}
 
 
 const SidebarProvider = React.forwardRef<
@@ -83,19 +83,22 @@ const SidebarProvider = React.forwardRef<
   ) => {
     const isMobile = useIsMobile()
     const [openMobile, setOpenMobile] = React.useState(false)
+    const [isMounted, setIsMounted] = React.useState(false)
 
-    // This is the internal state of the sidebar.
-    // We use openProp and setOpenProp for control from outside the component.
-    const [_open, _setOpen] = React.useState(defaultOpen)
-    const open = openProp ?? _open
+    // Set initial state from cookie only after mounting on the client
+    const [initialOpen] = React.useState(defaultOpen);
+    const [_open, _setOpen] = React.useState(initialOpen);
     
-    // Set the initial state from the cookie only on the client-side
+    const open = openProp ?? _open
+
     React.useEffect(() => {
-        const cookieState = getSidebarCookie();
-        if (openProp === undefined) { // only apply cookie if not controlled
-            _setOpen(cookieState);
+        setIsMounted(true)
+        const cookieState = getSidebarCookie()
+        if (openProp === undefined) {
+             _setOpen(cookieState);
         }
     }, [openProp]);
+
 
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
@@ -106,7 +109,6 @@ const SidebarProvider = React.forwardRef<
           _setOpen(openState)
         }
 
-        // This sets the cookie to keep the sidebar state.
         document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
       },
       [setOpenProp, open]
@@ -135,8 +137,6 @@ const SidebarProvider = React.forwardRef<
       return () => window.removeEventListener("keydown", handleKeyDown)
     }, [toggleSidebar])
 
-    // We add a state so that we can do data-state="expanded" or "collapsed".
-    // This makes it easier to style the sidebar with Tailwind classes.
     const state = open ? "expanded" : "collapsed"
 
     const contextValue = React.useMemo<SidebarContext>(
@@ -151,6 +151,32 @@ const SidebarProvider = React.forwardRef<
       }),
       [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
     )
+    
+    // Render nothing on the server for the sidebar content to avoid mismatch
+    if (!isMounted) {
+        return (
+            <TooltipProvider delayDuration={0}>
+                <div
+                    style={
+                    {
+                        "--sidebar-width": SIDEBAR_WIDTH,
+                        "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+                        ...style,
+                    } as React.CSSProperties
+                    }
+                    className={cn(
+                    "group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar",
+                    className
+                    )}
+                    ref={ref}
+                    {...props}
+                >
+                    {children}
+                </div>
+            </TooltipProvider>
+        );
+    }
+
 
     return (
       <SidebarContext.Provider value={contextValue}>

@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
@@ -28,19 +29,19 @@ export default function RootLayout({
       <body className={cn('font-body antialiased')}>
         <FirebaseClientProvider>
           <SidebarProvider>
-              <div className="relative flex min-h-screen">
-                  <AppSidebar />
-                  <div className="flex-1 flex flex-col">
-                      <AppHeader />
-                      <main className="flex-1 p-4 sm:p-6 lg:p-8">
-                        {children}
-                      </main>
-                  </div>
+            <div className="relative flex min-h-screen">
+              <AppSidebar />
+              <div className="flex-1 flex flex-col">
+                <AppHeader />
+                <main className="flex-1 p-4 sm:p-6 lg:p-8">
+                  {children}
+                </main>
               </div>
+            </div>
+            <Chatbot />
+            <Toaster />
           </SidebarProvider>
         </FirebaseClientProvider>
-        <Chatbot />
-        <Toaster />
       </body>
     </html>
   );
