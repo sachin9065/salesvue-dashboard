@@ -47,6 +47,20 @@ function useSidebar() {
   return context
 }
 
+const getSidebarCookie = (): boolean => {
+    if (typeof document === 'undefined') {
+        return true; // Default for server-side
+    }
+    const cookieValue = document.cookie
+        .split('; ')
+        .find(row => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`));
+    if (cookieValue) {
+        return cookieValue.split('=')[1] === 'true';
+    }
+    return true; // Default if cookie is not set
+};
+
+
 const SidebarProvider = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> & {
@@ -74,6 +88,15 @@ const SidebarProvider = React.forwardRef<
     // We use openProp and setOpenProp for control from outside the component.
     const [_open, _setOpen] = React.useState(defaultOpen)
     const open = openProp ?? _open
+    
+    // Set the initial state from the cookie only on the client-side
+    React.useEffect(() => {
+        const cookieState = getSidebarCookie();
+        if (openProp === undefined) { // only apply cookie if not controlled
+            _setOpen(cookieState);
+        }
+    }, [openProp]);
+
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
         const openState = typeof value === "function" ? value(open) : value
