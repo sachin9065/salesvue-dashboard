@@ -6,8 +6,9 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/sidebar';
 import { AppHeader } from '@/components/layout/header';
 import { FirebaseClientProvider } from '@/firebase';
+import { Chatbot } from '@/components/chatbot/Chatbot';
 
-export const metadata: Metadata = {
+export const metadata = {
   title: 'SalesVue Dashboard',
   description: 'Data-driven decisions for your business.',
 };
@@ -38,6 +39,7 @@ export default function RootLayout({
               </div>
           </SidebarProvider>
         </FirebaseClientProvider>
+        <Chatbot />
         <Toaster />
       </body>
     </html>
