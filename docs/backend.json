@@ -49,6 +49,38 @@
         "rating",
         "month"
       ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User Profile",
+      "type": "object",
+      "description": "Represents a user's profile information.",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Authentication."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the user's profile picture."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the user account was created."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
     }
   },
   "auth": {
@@ -74,8 +106,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores public user profile information.",
+           "params": [
+            {
+              "name": "userId",
+              "description": "Corresponds to the Firebase Auth UID."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to store employee performance data, enabling efficient querying, filtering, and visualization.  The primary collection `employees` holds individual employee records. This structure promotes clarity, simplicity, and ease of querying for dashboard analytics. \n\nAuthorization Independence: Since there are no specific user-based roles or collaborative data requirements outlined in the initial prompt, all authorization rules are based on general access (potentially secured using Firebase Authentication in the future).  If more complex authorization were needed (e.g., managers accessing only their team's data), we would denormalize manager/team information onto each employee document to avoid `get()` calls in security rules.\n\nQAPs (Rules are not Filters): The structure inherently supports secure `list` operations because all documents in the `employees` collection share the same security posture. Filters based on `month` or `department` are applied on the client-side after fetching the data, as the rules themselves don't impose any filtering."
+    "reasoning": "The Firestore structure is designed to store employee performance data and user profiles. The `employees` collection holds individual employee records for analytics. The `users` collection stores public profile information for registered users, which can be listed on the customers page. This separation ensures clarity and targeted security rules."
   }
 }
