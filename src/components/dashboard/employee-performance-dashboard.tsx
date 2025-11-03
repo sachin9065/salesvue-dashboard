@@ -11,6 +11,9 @@ import { Bar, BarChart, CartesianGrid, Legend, Pie, PieChart, Cell, ResponsiveCo
 import { ChartContainer, ChartTooltipContent } from "../ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { PlusCircle } from "lucide-react";
+import { AddEmployeeForm } from "./add-employee-form";
 
 const COLORS = {
   Excellent: "hsl(var(--chart-1))",
@@ -28,6 +31,7 @@ export default function EmployeePerformanceDashboard() {
 
   const [selectedMonth, setSelectedMonth] = useState<string>('All');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('All');
+  const [isAddEmployeeOpen, setIsAddEmployeeOpen] = useState(false);
 
   const {
     kpis,
@@ -66,7 +70,7 @@ export default function EmployeePerformanceDashboard() {
     const departments = [...new Set(filtered.map(e => e.department))];
     const deptPerf = departments.map(dept => {
       const deptEmployees = filtered.filter(e => e.department === dept);
-      const avg = deptEmployees.reduce((acc, e) => acc + e.performanceScore, 0) / deptEmployees.length;
+      const avg = deptEmployees.length > 0 ? deptEmployees.reduce((acc, e) => acc + e.performanceScore, 0) / deptEmployees.length : 0;
       return { name: dept, value: parseFloat(avg.toFixed(1)) };
     });
 
@@ -100,10 +104,132 @@ export default function EmployeePerformanceDashboard() {
 
   const allMonths = useMemo(() => employees ? ['All', ...new Set(employees.map(e => e.month))] : ['All'], [employees]);
   const allDepartments = useMemo(() => employees ? ['All', ...new Set(employees.map(e => e.department))] : ['All'], [employees]);
+  
+  const renderDashboard = () => {
+    if (employees && employees.length === 0) {
+        return (
+            <Card className="text-center p-8">
+                <CardTitle>No Employee Data Found</CardTitle>
+                <CardDescription>
+                    There is no employee performance data available in the database.
+                    Click the button above to add an employee.
+                </CardDescription>
+            </Card>
+        );
+    }
 
-  if (isLoading || !employees) {
+    return (
+        <>
+            {kpis && <KpiCards kpis={kpis} />}
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+                <Card className="lg:col-span-3">
+                <CardHeader>
+                    <CardTitle>Department-wise Average Performance</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ChartContainer config={{}} className="h-72 w-full">
+                        <ResponsiveContainer>
+                            <BarChart data={departmentPerformance}>
+                                <CartesianGrid vertical={false} />
+                                <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+                                <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+                                <Tooltip content={<ChartTooltipContent />} />
+                                <Bar dataKey="value" fill="hsl(var(--primary))" radius={4} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </ChartContainer>
+                </CardContent>
+                </Card>
+                <Card className="lg:col-span-2">
+                <CardHeader>
+                    <CardTitle>Rating Distribution</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ChartContainer config={{}} className="h-72 w-full">
+                    <ResponsiveContainer>
+                        <PieChart>
+                            <Tooltip content={<ChartTooltipContent />} />
+                            <Legend />
+                            <Pie data={ratingDistribution} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                                {ratingDistribution.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />
+                                ))}
+                            </Pie>
+                        </PieChart>
+                    </ResponsiveContainer>
+                    </ChartContainer>
+                </CardContent>
+                </Card>
+            </div>
+
+            <Card>
+                <CardHeader>
+                <CardTitle>Monthly Performance Trend</CardTitle>
+                </CardHeader>
+                <CardContent>
+                <ChartContainer config={{}} className="h-72 w-full">
+                    <ResponsiveContainer>
+                        <LineChart data={monthlyTrend}>
+                            <CartesianGrid vertical={false} />
+                            <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+                            <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+                            <Tooltip content={<ChartTooltipContent />} />
+                            <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ fill: "hsl(var(--primary))" }} activeDot={{ r: 6 }} />
+                        </LineChart>
+                    </ResponsiveContainer>
+                </ChartContainer>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                <CardTitle>Employee Data</CardTitle>
+                </CardHeader>
+                <CardContent>
+                <Table>
+                    <TableHeader>
+                    <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Department</TableHead>
+                        <TableHead>Performance Score</TableHead>
+                        <TableHead>Attendance (%)</TableHead>
+                        <TableHead>Projects Completed</TableHead>
+                        <TableHead>Rating</TableHead>
+                        <TableHead>Month</TableHead>
+                    </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                    {filteredEmployees.map((employee) => (
+                        <TableRow key={employee.id}>
+                        <TableCell>{employee.name}</TableCell>
+                        <TableCell>{employee.department}</TableCell>
+                        <TableCell>{employee.performanceScore}</TableCell>
+                        <TableCell>{employee.attendance}</TableCell>
+                        <TableCell>{employee.projectsCompleted}</TableCell>
+                        <TableCell><Badge variant={employee.rating === 'Excellent' ? 'default' : employee.rating === 'Good' ? 'secondary' : 'destructive'}>{employee.rating}</Badge></TableCell>
+                        <TableCell>{employee.month}</TableCell>
+                        </TableRow>
+                    ))}
+                    </TableBody>
+                </Table>
+                </CardContent>
+            </Card>
+        </>
+    )
+  }
+
+  if (isLoading) {
     return (
         <div className="space-y-6">
+             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <Skeleton className="h-9 w-64" />
+                <div className="flex gap-4">
+                    <Skeleton className="h-10 w-[180px]" />
+                    <Skeleton className="h-10 w-[180px]" />
+                    <Skeleton className="h-10 w-32" />
+                </div>
+            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Skeleton className="h-32" />
                 <Skeleton className="h-32" />
@@ -119,137 +245,37 @@ export default function EmployeePerformanceDashboard() {
     );
   }
 
-  if (employees.length === 0) {
-    return (
-        <Card className="text-center p-8">
-            <CardTitle>No Employee Data Found</CardTitle>
-            <CardDescription>
-                There is no employee performance data available in the database.
-                Please add some employee data to see the dashboard.
-            </CardDescription>
-        </Card>
-    );
-  }
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-        <h1 className="text-2xl font-bold">Employee Performance Analytics</h1>
-        <div className="flex gap-4">
-          <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Select Month" />
-            </SelectTrigger>
-            <SelectContent>
-              {allMonths.map(month => <SelectItem key={month} value={month}>{month}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Select Department" />
-            </SelectTrigger>
-            <SelectContent>
-              {allDepartments.map(dept => <SelectItem key={dept} value={dept}>{dept}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
+        <AddEmployeeForm isOpen={isAddEmployeeOpen} onOpenChange={setIsAddEmployeeOpen} />
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h1 className="text-2xl font-bold">Employee Performance Analytics</h1>
+            <div className="flex items-center gap-4">
+            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Select Month" />
+                </SelectTrigger>
+                <SelectContent>
+                {allMonths.map(month => <SelectItem key={month} value={month}>{month}</SelectItem>)}
+                </SelectContent>
+            </Select>
+            <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Select Department" />
+                </SelectTrigger>
+                <SelectContent>
+                {allDepartments.map(dept => <SelectItem key={dept} value={dept}>{dept}</SelectItem>)}
+                </SelectContent>
+            </Select>
+            <Button onClick={() => setIsAddEmployeeOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Employee
+            </Button>
+            </div>
       </div>
       
-      {kpis && <KpiCards kpis={kpis} />}
+      {renderDashboard()}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Department-wise Average Performance</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={{}} className="h-72 w-full">
-                <ResponsiveContainer>
-                    <BarChart data={departmentPerformance}>
-                        <CartesianGrid vertical={false} />
-                        <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
-                        <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
-                        <Tooltip content={<ChartTooltipContent />} />
-                        <Bar dataKey="value" fill="hsl(var(--primary))" radius={4} />
-                    </BarChart>
-                </ResponsiveContainer>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Rating Distribution</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={{}} className="h-72 w-full">
-              <ResponsiveContainer>
-                  <PieChart>
-                      <Tooltip content={<ChartTooltipContent />} />
-                      <Legend />
-                      <Pie data={ratingDistribution} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                          {ratingDistribution.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />
-                          ))}
-                      </Pie>
-                  </PieChart>
-              </ResponsiveContainer>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Monthly Performance Trend</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer config={{}} className="h-72 w-full">
-            <ResponsiveContainer>
-                <LineChart data={monthlyTrend}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
-                    <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
-                    <Tooltip content={<ChartTooltipContent />} />
-                    <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ fill: "hsl(var(--primary))" }} activeDot={{ r: 6 }} />
-                </LineChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Employee Data</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Performance Score</TableHead>
-                <TableHead>Attendance (%)</TableHead>
-                <TableHead>Projects Completed</TableHead>
-                <TableHead>Rating</TableHead>
-                <TableHead>Month</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredEmployees.map((employee) => (
-                <TableRow key={employee.id}>
-                  <TableCell>{employee.name}</TableCell>
-                  <TableCell>{employee.department}</TableCell>
-                  <TableCell>{employee.performanceScore}</TableCell>
-                  <TableCell>{employee.attendance}</TableCell>
-                  <TableCell>{employee.projectsCompleted}</TableCell>
-                  <TableCell><Badge variant={employee.rating === 'Excellent' ? 'default' : employee.rating === 'Good' ? 'secondary' : 'destructive'}>{employee.rating}</Badge></TableCell>
-                  <TableCell>{employee.month}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
     </div>
   );
 }
