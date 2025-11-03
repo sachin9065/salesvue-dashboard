@@ -36,7 +36,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const employeeSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
-  department: z.enum(['Sales', 'Engineering', 'Marketing', 'HR']),
+  department: z.enum(['Sales', 'Engineering', 'Marketing', 'HR', 'Finance', 'IT', 'Operations']),
   performanceScore: z.coerce.number().min(0).max(100),
   attendance: z.coerce.number().min(0).max(100),
   projectsCompleted: z.coerce.number().min(0),
@@ -134,6 +134,9 @@ export function AddEmployeeForm({ isOpen, onOpenChange }: AddEmployeeFormProps) 
                       <SelectItem value="Engineering">Engineering</SelectItem>
                       <SelectItem value="Marketing">Marketing</SelectItem>
                       <SelectItem value="HR">HR</SelectItem>
+                      <SelectItem value="Finance">Finance</SelectItem>
+                      <SelectItem value="IT">IT</SelectItem>
+                      <SelectItem value="Operations">Operations</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

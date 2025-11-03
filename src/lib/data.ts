@@ -1,7 +1,7 @@
 export type Employee = {
   id: string;
   name: string;
-  department: 'Sales' | 'Engineering' | 'Marketing' | 'HR';
+  department: 'Sales' | 'Engineering' | 'Marketing' | 'HR' | 'Finance' | 'IT' | 'Operations';
   performanceScore: number;
   attendance: number;
   projectsCompleted: number;
