@@ -4,8 +4,17 @@ const MOBILE_BREAKPOINT = 768
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState(false)
+  const [hasMounted, setHasMounted] = React.useState(false);
 
   React.useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!hasMounted) {
+      return;
+    }
+
     const checkDevice = () => {
       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
     };
@@ -20,7 +29,7 @@ export function useIsMobile() {
     return () => {
       window.removeEventListener("resize", checkDevice);
     };
-  }, [])
+  }, [hasMounted])
 
   return isMobile
 }
