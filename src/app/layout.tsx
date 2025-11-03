@@ -39,8 +39,8 @@ export default function RootLayout({
               </div>
             </div>
             <Chatbot />
-            <Toaster />
           </SidebarProvider>
+          <Toaster />
         </FirebaseClientProvider>
       </body>
     </html>
