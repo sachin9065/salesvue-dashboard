@@ -13,10 +13,13 @@ export function useIsMobile() {
     // Check on mount
     checkDevice();
 
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-    mql.addEventListener("change", checkDevice);
+    // Listen for changes
+    window.addEventListener("resize", checkDevice);
 
-    return () => mql.removeEventListener("change", checkDevice);
+    // Cleanup
+    return () => {
+      window.removeEventListener("resize", checkDevice);
+    };
   }, [])
 
   return isMobile
