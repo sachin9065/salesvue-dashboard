@@ -20,16 +20,16 @@ function AppLayout({
     children: React.ReactNode;
   }>) {
     return (
-      <div className="relative flex min-h-screen">
-          <AppSidebar />
-          <div className="flex-1 flex flex-col">
-              <AppHeader />
-              <main className="flex-1 p-4 sm:p-6 lg:p-8">
-              {children}
-              </main>
-          </div>
-          <Chatbot />
-      </div>
+        <div className="relative flex min-h-screen">
+            <AppSidebar />
+            <div className="flex-1 flex flex-col">
+                <AppHeader />
+                <main className="flex-1 p-4 sm:p-6 lg:p-8">
+                {children}
+                </main>
+            </div>
+            <Chatbot />
+        </div>
     )
 }
 
