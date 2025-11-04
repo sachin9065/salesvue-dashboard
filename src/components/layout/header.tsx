@@ -10,8 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import imageData from '@/lib/placeholder-images.json';
 
 export function AppHeader() {
+  const avatarImage = imageData.header_avatar;
+  const imageUrl = `https://picsum.photos/seed/${avatarImage.seed}/${avatarImage.width}/${avatarImage.height}`;
+  
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card/50 px-4 sm:px-6">
       <div className="flex-1">
@@ -26,7 +30,7 @@ export function AppHeader() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
                <Avatar>
-                <AvatarImage data-ai-hint="person face" src="https://picsum.photos/seed/1/40/40" />
+                <AvatarImage data-ai-hint={avatarImage.hint} src={imageUrl} />
                 <AvatarFallback>AV</AvatarFallback>
               </Avatar>
             </Button>

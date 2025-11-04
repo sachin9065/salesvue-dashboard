@@ -6,11 +6,32 @@ import { Toaster } from '@/components/ui/toaster';
 import { AppHeader } from '@/components/layout/header';
 import { FirebaseClientProvider } from '@/firebase';
 import { Chatbot } from '@/components/chatbot/Chatbot';
+import { AppSidebar } from '@/components/layout/sidebar';
+import { SidebarProvider } from '@/components/ui/sidebar';
 
 export const metadata = {
   title: 'SalesVue Dashboard',
   description: 'Data-driven decisions for your business.',
 };
+
+function AppLayout({
+    children,
+  }: Readonly<{
+    children: React.ReactNode;
+  }>) {
+    return (
+      <div className="relative flex min-h-screen">
+          <AppSidebar />
+          <div className="flex-1 flex flex-col">
+              <AppHeader />
+              <main className="flex-1 p-4 sm:p-6 lg:p-8">
+              {children}
+              </main>
+          </div>
+          <Chatbot />
+      </div>
+    )
+}
 
 export default function RootLayout({
   children,
@@ -33,15 +54,11 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased')}>
         <FirebaseClientProvider>
-            <div className="relative flex min-h-screen">
-                <div className="flex-1 flex flex-col">
-                    <AppHeader />
-                    <main className="flex-1 p-4 sm:p-6 lg:p-8">
-                    {children}
-                    </main>
-                </div>
-                <Chatbot />
-            </div>
+            <SidebarProvider>
+              <AppLayout>
+                  {children}
+              </AppLayout>
+            </SidebarProvider>
           <Toaster />
         </FirebaseClientProvider>
       </body>
