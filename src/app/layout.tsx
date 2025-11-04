@@ -16,19 +16,16 @@ export const metadata = {
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <SidebarProvider>
-      <div className="relative flex min-h-screen">
-        <AppSidebar />
-        <div className="flex-1 flex flex-col">
-          <AppHeader />
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">
-            {children}
-          </main>
-        </div>
-        <Chatbot />
+    <div className="relative flex min-h-screen">
+      <AppSidebar />
+      <div className="flex-1 flex flex-col">
+        <AppHeader />
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
-      <Toaster />
-    </SidebarProvider>
+      <Chatbot />
+    </div>
   );
 };
 
@@ -53,7 +50,10 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased')}>
         <FirebaseClientProvider>
-          <AppLayout>{children}</AppLayout>
+          <SidebarProvider>
+            <AppLayout>{children}</AppLayout>
+          </SidebarProvider>
+          <Toaster />
         </FirebaseClientProvider>
       </body>
     </html>
