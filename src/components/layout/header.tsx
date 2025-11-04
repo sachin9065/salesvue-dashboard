@@ -1,5 +1,4 @@
 'use client';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Bell } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -15,7 +14,6 @@ import {
 export function AppHeader() {
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card/50 px-4 sm:px-6">
-      <SidebarTrigger className="hidden md:flex" />
       <div className="flex-1">
         {/* Can add breadcrumbs or page title here */}
       </div>

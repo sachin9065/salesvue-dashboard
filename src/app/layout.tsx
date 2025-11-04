@@ -3,8 +3,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
-import { SidebarProvider } from '@/components/ui/sidebar';
-import { AppSidebar } from '@/components/layout/sidebar';
 import { AppHeader } from '@/components/layout/header';
 import { FirebaseClientProvider } from '@/firebase';
 import { Chatbot } from '@/components/chatbot/Chatbot';
@@ -12,21 +10,6 @@ import { Chatbot } from '@/components/chatbot/Chatbot';
 export const metadata = {
   title: 'SalesVue Dashboard',
   description: 'Data-driven decisions for your business.',
-};
-
-const AppLayout = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="relative flex min-h-screen">
-      <AppSidebar />
-      <div className="flex-1 flex flex-col">
-        <AppHeader />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
-      </div>
-      <Chatbot />
-    </div>
-  );
 };
 
 export default function RootLayout({
@@ -50,9 +33,15 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased')}>
         <FirebaseClientProvider>
-          <SidebarProvider>
-            <AppLayout>{children}</AppLayout>
-          </SidebarProvider>
+            <div className="relative flex min-h-screen">
+                <div className="flex-1 flex flex-col">
+                    <AppHeader />
+                    <main className="flex-1 p-4 sm:p-6 lg:p-8">
+                    {children}
+                    </main>
+                </div>
+                <Chatbot />
+            </div>
           <Toaster />
         </FirebaseClientProvider>
       </body>
