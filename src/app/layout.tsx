@@ -14,26 +14,24 @@ export const metadata = {
   description: 'Data-driven decisions for your business.',
 };
 
+const AppLayout = ({ children }: { children: React.ReactNode }) => (
+  <div className="relative flex min-h-screen">
+    <AppSidebar />
+    <div className="flex-1 flex flex-col">
+      <AppHeader />
+      <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        {children}
+      </main>
+    </div>
+    <Chatbot />
+  </div>
+);
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const AppLayout = ({ children }: { children: React.ReactNode }) => (
-    <SidebarProvider>
-      <div className="relative flex min-h-screen">
-        <AppSidebar />
-        <div className="flex-1 flex flex-col">
-          <AppHeader />
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">
-            {children}
-          </main>
-        </div>
-        <Chatbot />
-      </div>
-    </SidebarProvider>
-  );
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -50,9 +48,9 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased')}>
         <FirebaseClientProvider>
-          <AppLayout>
-            {children}
-          </AppLayout>
+          <SidebarProvider>
+            <AppLayout>{children}</AppLayout>
+          </SidebarProvider>
           <Toaster />
         </FirebaseClientProvider>
       </body>
