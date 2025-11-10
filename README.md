@@ -1,18 +1,16 @@
 # SalesVue: AI-Powered Sales & Employee Performance Dashboard
 
-SalesVue is a modern, full-stack dashboard application built with Next.js and Firebase. It provides a comprehensive suite of tools for visualizing sales data, analyzing employee performance, and managing customer information. The application features an AI-powered chatbot assistant to help users navigate and understand the data.
+SalesVue is a comprehensive, full-stack dashboard application designed to provide deep insights into sales data and employee performance. Built with a modern technology stack, this application offers a seamless and intuitive user experience for analyzing key business metrics, managing customer information, and leveraging AI for data-driven decision-making. The dashboard was developed in Firebase Studio, an AI-powered development environment that accelerates the creation of sophisticated web applications.
 
-This project was built using Firebase Studio, an AI-powered development environment for building and deploying full-stack web applications.
+The core of SalesVue is its powerful analytics capabilities. The **Sales Overview Dashboard** presents a high-level view of critical sales metrics, including total revenue, profit margins, and new customer acquisition rates. Interactive charts visualize revenue and profit trends over time, while a top-performers table highlights the most successful products and regions, allowing for quick identification of key growth areas.
 
-## Features
+In addition to sales analytics, the application features a dedicated **Employee Analytics** dashboard. This module provides a granular look at employee performance, with metrics such as department-wise performance scores, attendance records, and project completion rates. A rating distribution chart offers a visual breakdown of employee ratings (Excellent, Good, Average, Poor), and a monthly trend line tracks performance over time, enabling managers to identify patterns and support their teams effectively.
 
--   **Sales Overview Dashboard:** A comprehensive view of key sales metrics, including total revenue, profit, new customers, and performance charts.
--   **Employee Analytics:** A dedicated dashboard for tracking employee performance with metrics like department-wise performance, rating distribution, and monthly trends.
--   **Customer Management:** A list of all registered customers with details like join date and status, fetched in real-time from Firestore.
--   **Firebase Authentication:** Secure user authentication with email/password and anonymous sign-in options.
--   **AI Chatbot Assistant:** An integrated chatbot powered by Google's Gemini model via Genkit to assist users with questions about the application.
--   **Modern UI/UX:** A sleek and responsive user interface built with ShadCN UI components and Tailwind CSS.
--   **Non-Blocking Firestore Operations:** The app is designed for a snappy user experience by performing database writes non-blockingly, with UI updates handled optimistically.
+The **Customer Management** page displays a real-time list of all registered users, fetched directly from Firestore. Key details like their join date and account status are presented in a clean, accessible table. User authentication is securely handled by Firebase Authentication, supporting both traditional email/password sign-in and anonymous access for guest users.
+
+One of the standout features of SalesVue is its integrated **AI Chatbot Assistant**. Powered by Google's advanced Gemini model via Genkit, the chatbot provides intelligent assistance, allowing users to ask questions about the application's features and data. This conversational interface makes it easier than ever to navigate the dashboard and extract valuable insights without manual searching.
+
+The front-end is built with **Next.js** and the App Router, ensuring a fast, server-rendered experience. The user interface is crafted with **ShadCN UI** components and styled with **Tailwind CSS**, resulting in a sleek, modern, and fully responsive design. For a snappy user experience, all Firestore write operations are handled non-blockingly, with the UI updating optimistically to reflect changes instantly.
 
 ## Tech Stack
 
